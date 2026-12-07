@@ -16,7 +16,6 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -69,7 +68,6 @@ fun RemoteControlScreen(
     var pingMs by remember { mutableStateOf<Long?>(null) }
     var showVolumeHud by remember { mutableStateOf(false) }
 
-    // Periodic ping monitor
     LaunchedEffect(targetUrl) {
         while (true) {
             pingMs = SubnetScanner.measurePingMs(targetUrl)
@@ -77,7 +75,6 @@ fun RemoteControlScreen(
         }
     }
 
-    // Intercept physical volume keys from MainActivity
     LaunchedEffect(volumeSignalTick) {
         if (volumeSignalTick > 0 && lastVolumeDirection != 0) {
             showVolumeHud = true
@@ -88,7 +85,6 @@ fun RemoteControlScreen(
         }
     }
 
-    // Listen to Lock-Screen / Media Notification commands
     DisposableEffect(context) {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(ctx: Context?, intent: Intent?) {
@@ -115,7 +111,6 @@ fun RemoteControlScreen(
             .statusBarsPadding()
             .navigationBarsPadding()
     ) {
-        // Top HUD Status Bar
         Surface(
             color = SurfaceCard,
             modifier = Modifier.fillMaxWidth()
@@ -199,7 +194,6 @@ fun RemoteControlScreen(
             )
         }
 
-        // Main Remote Viewport + Error Fallback + Volume Overlay
         Box(modifier = Modifier.weight(1f)) {
             AndroidView(
                 modifier = Modifier.fillMaxSize(),
@@ -303,10 +297,7 @@ fun RemoteControlScreen(
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "Verifica que:
-• Tu PC y teléfono estén en el mismo Wi-Fi.
-• En ShadeTube PC esté activado Settings › Phone remote.
-• El firewall de Windows permita ShadeTube.exe.",
+                                text = "Verifica que:\n• Tu PC y teléfono estén en el mismo Wi-Fi.\n• En ShadeTube PC esté activado Settings › Phone remote.\n• El firewall de Windows permita ShadeTube.exe.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = TextSecondary
                             )
@@ -333,7 +324,7 @@ fun RemoteControlScreen(
                 }
             }
 
-            AnimatedVisibility(
+            androidx.compose.animation.AnimatedVisibility(
                 visible = showVolumeHud,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
@@ -365,7 +356,6 @@ fun RemoteControlScreen(
             }
         }
 
-        // Native Tactile Transport & Volume Deck
         Surface(
             color = SurfaceCard,
             tonalElevation = 8.dp,
@@ -457,37 +447,4 @@ private fun buildControlJs(cmd: String): String {
           const step = (max - min) * 0.08;
           const cur = parseFloat(volSlider.value || '50');
           volSlider.value = Math.min(max, Math.max(min, cur + (delta > 0 ? step : -step)));
-          volSlider.dispatchEvent(new Event('input', { bubbles: true }));
-          volSlider.dispatchEvent(new Event('change', { bubbles: true }));
-          return true;
-        }
-        return false;
-      }
-
-      const cmd = '$cmd';
-      if (cmd === 'PLAY_PAUSE') {
-        if (!clickByHint(['pause', 'play', 'toggle'])) {
-          document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
-        }
-      } else if (cmd === 'NEXT') {
-        if (!clickByHint(['next', 'skip', 'forward', 'siguiente'])) {
-          document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', code: 'ArrowRight', bubbles: true }));
-        }
-      } else if (cmd === 'PREV') {
-        if (!clickByHint(['prev', 'previous', 'back', 'anterior'])) {
-          document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', code: 'ArrowLeft', bubbles: true }));
-        }
-      } else if (cmd === 'VOL_UP') {
-        if (!adjustRangeVolume(1)) {
-          clickByHint(['vol-up', 'volume-up', 'vol+']);
-        }
-      } else if (cmd === 'VOL_DOWN') {
-        if (!adjustRangeVolume(-1)) {
-          clickByHint(['vol-down', 'volume-down', 'vol-']);
-        }
-      } else if (cmd === 'MUTE') {
-        clickByHint(['mute', 'unmute', 'silencio']);
-      }
-    })();
-    """.trimIndent()
-}
+     
